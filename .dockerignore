@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+secrets
+data
+tests
+tools
+__pycache__
+*.pyc
+.pytest_cache
+*.tar
+*.tar.gz

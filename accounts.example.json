@@ -1,0 +1,4 @@
+[
+  {"email": "owner@example.com", "gmail_token": "/secrets/gmail_owner.json", "official_route": true},
+  {"email": "second@example.com", "gmail_token": "/secrets/gmail_second.json", "official_route": false}
+]

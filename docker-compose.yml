@@ -1,0 +1,39 @@
+# Mail-Entwurfs-Agent auf dem VPS (/docker/mail-agent).
+# Image kommt per docker load (lokal gebaut), daher kein build-Abschnitt.
+services:
+  mail-agent:
+    image: mail-agent:latest
+    container_name: mail-agent
+    restart: unless-stopped
+    env_file: .env
+    # Zaeune: 1 vCPU / 4 GB auf dem Server, andere Apps laufen dort produktiv
+    cpus: '0.5'
+    cpu_shares: 256
+    mem_limit: 768m
+    memswap_limit: 768m
+    pids_limit: 128
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./data:/data
+      - ./secrets:/secrets
+    labels:
+      - traefik.enable=true
+      # Hauptadresse (braucht A-Eintrag bei dem DNS-Anbieter, macht der Inhaber)
+      - "traefik.http.routers.mail-agent.rule=Host(`mail-agent.example.com`)"
+      - traefik.http.routers.mail-agent.entrypoints=websecure
+      - traefik.http.routers.mail-agent.tls.certresolver=letsencrypt
+      # Ersatzadresse ohne DNS-Aenderung (Wildcard zeigt schon auf den VPS)
+      - "traefik.http.routers.mail-agent-fallback.rule=Host(`mail-agent.example.net`)"
+      - traefik.http.routers.mail-agent-fallback.entrypoints=websecure
+      - traefik.http.routers.mail-agent-fallback.tls.certresolver=letsencrypt
+      - traefik.http.routers.mail-agent-fallback.service=mail-agent
+      - traefik.http.services.mail-agent.loadbalancer.server.port=8080
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"

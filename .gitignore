@@ -1,0 +1,21 @@
+# Geheimnisse und Laufzeitdaten, nie ins Repo
+.env
+.env.*
+!.env.example
+secrets/
+data/
+*.db
+*.db-journal
+*token*.json
+*credentials*.json
+accounts.json
+!accounts.example.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+dist/
+*.tar
+*.tar.gz
